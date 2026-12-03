@@ -614,7 +614,7 @@ namespace TimesheetApplication.UserPunishment
         }
 
         [HttpPost]
-        [AbpAuthorize]
+        [AbpAuthorize(Ncc.Authorization.PermissionNames.Admin_Configuration_PMReportConfig_Update)]
         public async Task<List<PMReportItemDto>> ApplyPMReportPunishmentsAsync()
         {
             return await _userPunishmentServices.ApplyPMReportPunishmentsAsync();

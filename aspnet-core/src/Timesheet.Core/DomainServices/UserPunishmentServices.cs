@@ -64,22 +64,17 @@ namespace Timesheet.DomainServices
               })
               .ToList();
 
-            var oldPunishments = await WorkScope.GetAll<UserPunishment>()
-              .Where(p => p.DateAt.Date == selectedDate &&
+            var startOfWeek = DateTimeUtils.FirstDayOfWeek(selectedDate);
+            var endOfWeek = startOfWeek.AddDays(7);
+
+            var existingPunishedUserIds = (await WorkScope.GetAll<UserPunishment>()
+              .Where(p => p.DateAt >= startOfWeek && p.DateAt < endOfWeek &&
                 (p.Type == UserPunishmentType.PMReport_20k || p.Type == UserPunishmentType.PMReport_50k) &&
                 !p.IsDeleted)
-              .ToListAsync();
-
-            if (oldPunishments.Any())
-            {
-                foreach (var p in oldPunishments)
-                {
-                    p.IsDeleted = true;
-                    p.DeletionTime = DateTimeUtils.GetNow();
-                }
-
-                await CurrentUnitOfWork.SaveChangesAsync();
-            }
+              .Select(p => p.UserId)
+              .Distinct()
+              .ToListAsync())
+              .ToHashSet();
             var pmReportData = _projectService.GetCurrentWeekPMReport();
             if (pmReportData == null ||
               (pmReportData.between3To5PM?.Count == 0 && pmReportData.after5PMOrMissing?.Count == 0))
@@ -112,6 +107,11 @@ namespace Timesheet.DomainServices
 
             foreach (var user in users)
             {
+                if (existingPunishedUserIds.Contains(user.Id))
+                {
+                    continue;
+                }
+
                 if (mapAfter5PMOrMissing.Contains(user.EmailAddress))
                 {
                     punishments.Add(new UserPunishment

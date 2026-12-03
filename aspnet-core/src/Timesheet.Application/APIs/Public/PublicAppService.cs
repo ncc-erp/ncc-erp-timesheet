@@ -397,6 +397,7 @@ namespace Timesheet.APIs.Public
         }
 
 
+        [NccAuthentication]
         public async Task<Object> GetAllUser()
         {
             var users = await WorkScope.GetAll<User>()
@@ -1022,6 +1023,7 @@ namespace Timesheet.APIs.Public
             };
 
         }
+        [NccAuthentication]
         public List<UserInfo> GetAllUsers()
         {
             return WorkScope.GetAll<User>().Select(x => new UserInfo()
