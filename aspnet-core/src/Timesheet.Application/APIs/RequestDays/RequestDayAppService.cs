@@ -1917,6 +1917,7 @@ namespace Timesheet.APIs.RequestDays
             return await query.ToListAsync();
         }
         [HttpDelete]
+        [AbpAuthorize(Ncc.Authorization.PermissionNames.MyAbsenceDay_CancelRequest)]
         public async System.Threading.Tasks.Task CancelRequest(EntityDto<long> input)
         {
             var absDetail = await WorkScope.GetAll<AbsenceDayDetail>()
@@ -1932,6 +1933,16 @@ namespace Timesheet.APIs.RequestDays
 
             if (absDetail != null)
             {
+                if (absDetail.UserId != AbpSession.UserId.Value)
+                {
+                    throw new UserFriendlyException("You are not authorized to cancel another user's request.");
+                }
+
+                if (absDetail.DateAt.Date < DateTimeUtils.GetNow().Date)
+                {
+                    throw new UserFriendlyException("You can't cancel request in the PAST! Contact your PM to reject it");
+                }
+
                 if (absDetail.RequestType == RequestType.Off)
                 {
                     var hasActiveHalfDayRemoteOrOffice = await WorkScope.GetAll<AbsenceDayDetail>()

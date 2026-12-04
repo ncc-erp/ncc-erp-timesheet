@@ -1073,7 +1073,7 @@
               <mat-panel-title>
                 <p class="title">{{"PM Report Punishment Setting"}}</p>
                 <div *ngIf="isShowPMReportPunishSetting" class="edit-save">
-                  <button *ngIf="!isEditPMReportPunishSetting" large mat-raised-button
+                  <button *ngIf="!isEditPMReportPunishSetting && permission.isGranted(EDIT_PM_REPORT_PUNISH_SETTING)" large mat-raised-button
                     color="primary" (click)="editPMReportPunishSetting();$event.stopPropagation()">
                     <mat-icon>edit</mat-icon><p>Edit</p>
                   </button>
@@ -1147,7 +1147,7 @@
 
                     <div class="row" style="margin-top: 10px; align-items: center;">
                       <div class="col-md-12">
-                        <button mat-raised-button color="warn" [disabled]="false"
+                        <button *ngIf="permission.isGranted(EDIT_PM_REPORT_PUNISH_SETTING)" mat-raised-button color="warn" [disabled]="false"
                           (click)="onManualTriggerPMReportPunishment()" style="min-width: 80px;">
                           Get
                         </button>
