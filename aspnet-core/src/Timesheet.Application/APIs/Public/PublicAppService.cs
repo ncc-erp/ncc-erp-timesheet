@@ -60,6 +60,7 @@ namespace Timesheet.APIs.Public
                 .Select(s => new
                 {
                     UserId = s.Request.UserId,
+                    MezonUserId = s.Request.User.MezonUserId,
                     EmailAddress = s.Request.User.EmailAddress,
                     Status = s.Request.Status,
                     RequestType = s.Request.Type,
@@ -73,6 +74,7 @@ namespace Timesheet.APIs.Public
                 .Select(d => new UserWorkFromHomeDto
                 {
                     UserId = d.UserId,
+                    MezonUserId = d.MezonUserId,
                     EmailAddress = d.EmailAddress,
                     DateAt = targetDate,
                     Status = d.Status.ToString(),
@@ -83,7 +85,7 @@ namespace Timesheet.APIs.Public
 
             var wfhUsers = await WorkScope.GetAll<User>()
                 .Where(u => u.IsActive && u.WorkMode == WorkMode.WFH)
-                .Select(u => new { u.Id, u.EmailAddress, u.CreationTime })
+                .Select(u => new { u.Id, u.MezonUserId, u.EmailAddress, u.CreationTime })
                 .ToListAsync();
 
             if (!wfhUsers.Any())
@@ -127,6 +129,7 @@ namespace Timesheet.APIs.Public
                     result.Add(new UserWorkFromHomeDto
                     {
                         UserId = u.Id,
+                        MezonUserId = u.MezonUserId,
                         EmailAddress = u.EmailAddress,
                         DateAt = targetDate,
                         Status = nameof(RequestStatus.Approved),
